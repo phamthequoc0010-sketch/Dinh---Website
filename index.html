@@ -243,7 +243,7 @@
     </div>
     <div class="products">
       <article class="card rv">
-        <img loading="lazy" src="images/product-special-blend-front.jpg" alt="Túi cà phê Special Blend — mặt trước">
+        <a class="card-img-link" href="san-pham/special-blend.html"><img loading="lazy" src="images/product-special-blend-front.jpg" alt="Túi cà phê Special Blend — mặt trước"></a>
         <div class="card-body">
           <span class="tag">Đang bán</span>
           <h3>Special Blend</h3>
@@ -260,11 +260,11 @@
         </div>
       </article>
       <article class="card rv">
-        <div class="card-ph">
+        <a class="card-ph" href="san-pham/classic-bold.html">
           <span class="card-ph-mark">ĐÌNH</span>
           <strong>CLASSIC BOLD</strong>
           <span class="card-ph-note">Ảnh túi thật sắp có</span>
-        </div>
+        </a>
         <div class="card-body">
           <span class="tag">Đang ra mắt</span>
           <h3>Classic Bold</h3>
@@ -503,28 +503,26 @@ b.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'})});})()
       pEl=document.getElementById('quizProgress'),back=document.getElementById('quizBack'),
       restart=document.getElementById('quizRestart');
   var PRODUCTS={
-    caudat:{name:'Fine Robusta Đức Trọng',desc:'Hương cacao đậm, hậu ngọt dài, chua thanh nhẹ. Rang vừa — hợp nhất cho phin truyền thống.'},
-    espresso:{name:'Espresso Blend',desc:'Phối trộn theo công thức riêng của Đình: ngọt, thơm, ít đắng gắt — dễ uống mỗi ngày.'},
-    arabica:{name:'Fine Arabica Cầu Đất',desc:'Chua thanh tao nhã, hương hoa quả và mật ong. Rang nhẹ — hợp pour over và phin.'},
-    liberica:{name:'Liberica (Cà phê Mít)',desc:'Hương mít chín đặc trưng khó lẫn, body nhẹ, hậu ngọt. Dòng cà phê bản địa hiếm của Việt Nam.'}
+    special:{name:'Special Blend',desc:'Hương quả mọng, mật ong và chocolate cân bằng, ngọt dịu, dễ uống mỗi ngày. Rang vừa đậm — hợp phin, pour over và cold brew.',link:'san-pham/special-blend.html'},
+    classic:{name:'Classic Bold',desc:'Cacao đen đậm, đường thốt nốt, hạt dẻ rang. Body dày, đắng êm, hậu ngọt kéo dài — đúng vị phin truyền thống.',link:'san-pham/classic-bold.html'}
   };
-  var ORDER=['caudat','espresso','arabica','liberica'];
+  var ORDER=['special','classic'];
   var QUESTIONS=[
     {q:'Bạn thích vị cà phê nào nhất?',opts:[
-      {t:'Đậm đà, mạnh mẽ, hậu cacao',s:{caudat:2}},
-      {t:'Dày, đắng êm — kiểu pha máy',s:{espresso:2}},
-      {t:'Cân bằng, ngọt, dễ uống mỗi ngày',s:{espresso:2,arabica:1}},
-      {t:'Nhẹ nhàng, chua thanh, thơm hoa quả',s:{arabica:2,liberica:1}}]},
+      {t:'Đậm đà, mạnh mẽ, hậu cacao',s:{classic:2}},
+      {t:'Dày, đắng êm — kiểu pha máy',s:{classic:2}},
+      {t:'Cân bằng, ngọt, dễ uống mỗi ngày',s:{special:2}},
+      {t:'Nhẹ nhàng, chua thanh, thơm hoa quả',s:{special:2}}]},
     {q:'Bạn thường pha cà phê bằng gì?',opts:[
-      {t:'Phin truyền thống',s:{caudat:2,arabica:1}},
-      {t:'Máy espresso / Moka pot',s:{espresso:2}},
-      {t:'Pour over (V60) / Cold brew',s:{arabica:2,liberica:1}},
-      {t:'Chưa có dụng cụ, uống linh tinh',s:{espresso:2,caudat:1}}]},
+      {t:'Phin truyền thống',s:{classic:2,special:1}},
+      {t:'Máy espresso / Moka pot',s:{classic:2}},
+      {t:'Pour over (V60) / Cold brew',s:{special:2}},
+      {t:'Chưa có dụng cụ, uống linh tinh',s:{special:2}}]},
     {q:'Bạn hay uống cà phê kiểu nào?',opts:[
-      {t:'Cà phê sữa đá',s:{caudat:2,espresso:1}},
-      {t:'Đen đá / đen nóng',s:{caudat:2}},
-      {t:'Latte / bạc sỉu',s:{espresso:2,arabica:1}},
-      {t:'Muốn thử vị lạ, đặc biệt',s:{liberica:3}}]}
+      {t:'Cà phê sữa đá',s:{special:2,classic:1}},
+      {t:'Đen đá / đen nóng',s:{classic:2}},
+      {t:'Latte / bạc sỉu',s:{special:2}},
+      {t:'Muốn thử vị lạ, đặc biệt',s:{special:2}}]}
   ];
   var step=0,answers=[];
   function render(){
@@ -550,7 +548,7 @@ b.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'})});})()
       var r=document.createElement('div');r.className='quiz-result';
       r.innerHTML='<span class="cat-tag">Gợi ý dành cho bạn</span><h3>'+p.name+'</h3><p>'+p.desc+'</p>'+
         '<a class="btn zalo" href="https://zalo.me/0392658611" target="_blank" rel="noopener">Nhắn Zalo tư vấn</a> '+
-        '<a class="btn ghost" href="#san-pham">Xem tất cả sản phẩm</a>';
+        '<a class="btn ghost" href="'+p.link+'">Xem chi tiết</a>';
       qEl.parentNode.insertBefore(r,qEl);r.dataset.qr='1';
       back.disabled=true;restart.style.display='';
     }
