@@ -529,9 +529,11 @@
 .buy-info .cat-tag{margin-bottom:6px}
 .buy-info h1{font-size:clamp(1.9rem,4vw,2.5rem);margin:10px 0 10px}
 .buy-sub{color:var(--muted);font-size:1.02rem;margin-bottom:20px}
-.buy-price{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
+.buy-price{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;flex-wrap:wrap}
 .buy-price .price{font-size:2rem}
 .buy-price small{color:var(--muted);font-size:.9rem}
+.buy-price .price-old{color:var(--muted);font-size:1.15rem}
+.sale-badge{display:inline-block;background:#b7410e;color:#fff;font-size:.75rem;font-weight:700;letter-spacing:.06em;padding:4px 12px;border-radius:999px;margin-left:8px;vertical-align:middle}
 .flavor-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
 .flavor-row .flavor-label{font-weight:600;font-size:.92rem;margin-right:4px}
 .flavor-chip{background:#fdf3ea;border:1px solid #ecd9c2;color:#b7410e;font-weight:600;font-size:.85rem;padding:6px 14px;border-radius:999px}
