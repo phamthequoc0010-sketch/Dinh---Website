@@ -507,26 +507,28 @@ b.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'})});})()
       pEl=document.getElementById('quizProgress'),back=document.getElementById('quizBack'),
       restart=document.getElementById('quizRestart');
   var PRODUCTS={
-    special:{name:'Special Blend',desc:'Hương quả mọng, mật ong và chocolate cân bằng, ngọt dịu, dễ uống mỗi ngày. Rang vừa đậm — hợp phin và espresso.',link:'san-pham/special-blend.html'},
-    classic:{name:'Classic Bold',desc:'Cacao đen đậm, đường thốt nốt, hạt dẻ rang. Body dày, đắng êm, hậu ngọt kéo dài — đúng vị phin truyền thống.',link:'san-pham/classic-bold.html'}
+    classic:{name:'Classic Bold',desc:'Cacao đen đậm, đường thốt nốt, hạt dẻ rang. Body dày, đắng êm, hậu ngọt kéo dài — đúng vị phin truyền thống.',price:'95.000 VNĐ / túi 250g',link:'san-pham/classic-bold.html'},
+    hony:{name:'Hony Honey',desc:'Robusta sơ chế honey: vẫn đậm đà kiểu phin, mà ngọt êm, hậu caramel và hạt dẻ, không gắt. Đậm mà dịu.',price:'129.000 VNĐ / túi 250g',link:'san-pham/hony-honey.html'},
+    special:{name:'Special Blend',desc:'Hương quả mọng, mật ong và chocolate cân bằng, ngọt dịu, dễ uống mỗi ngày. Rang vừa đậm — hợp phin và espresso.',price:'109.000 VNĐ / túi 250g',link:'san-pham/special-blend.html'},
+    orange:{name:'Orange Bloom',desc:'Arabica Cầu Đất 1.400m, sơ chế ướt: chua sáng cam quýt, hậu axit malic thanh mát. Nhẹ, thơm, uống đen là ngon nhất.',price:'179.000 VNĐ / túi 250g',link:'san-pham/orange-bloom.html'}
   };
-  var ORDER=['special','classic'];
+  var ORDER=['classic','hony','special','orange'];
   var QUESTIONS=[
     {q:'Bạn thích vị cà phê nào nhất?',opts:[
       {t:'Đậm đà, mạnh mẽ, hậu cacao',s:{classic:2}},
-      {t:'Dày, đắng êm — kiểu pha máy',s:{classic:2}},
+      {t:'Đậm mà ngọt êm, hậu caramel',s:{hony:2}},
       {t:'Cân bằng, ngọt, dễ uống mỗi ngày',s:{special:2}},
-      {t:'Nhẹ nhàng, chua thanh, thơm hoa quả',s:{special:2}}]},
+      {t:'Nhẹ nhàng, chua thanh, thơm cam quýt',s:{orange:2}}]},
     {q:'Bạn thường pha cà phê bằng gì?',opts:[
-      {t:'Phin truyền thống',s:{classic:2,special:1}},
-      {t:'Máy espresso / Moka pot',s:{classic:2}},
-      {t:'Pour over (V60) / Cold brew',s:{special:2}},
+      {t:'Phin truyền thống',s:{classic:2,hony:2}},
+      {t:'Máy espresso / Moka pot',s:{classic:2,special:1}},
+      {t:'Cold brew / Pour over (V60)',s:{orange:2}},
       {t:'Chưa có dụng cụ, uống linh tinh',s:{special:2}}]},
     {q:'Bạn hay uống cà phê kiểu nào?',opts:[
       {t:'Cà phê sữa đá',s:{special:2,classic:1}},
-      {t:'Đen đá / đen nóng',s:{classic:2}},
-      {t:'Latte / bạc sỉu',s:{special:2}},
-      {t:'Muốn thử vị lạ, đặc biệt',s:{special:2}}]}
+      {t:'Đen đá / đen nóng',s:{classic:2,hony:1}},
+      {t:'Latte / bạc sỉu',s:{special:2,orange:1}},
+      {t:'Muốn thử vị lạ, đặc biệt',s:{hony:2,orange:1}}]}
   ];
   var step=0,answers=[];
   function render(){
@@ -550,7 +552,7 @@ b.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'})});})()
       var p=PRODUCTS[best];
       pEl.style.display='none';qEl.style.display='none';oEl.style.display='none';
       var r=document.createElement('div');r.className='quiz-result';
-      r.innerHTML='<span class="cat-tag">Gợi ý dành cho bạn</span><h3>'+p.name+'</h3><p>'+p.desc+'</p>'+
+      r.innerHTML='<span class="cat-tag">Gợi ý dành cho bạn</span><h3>'+p.name+'</h3><p>'+p.desc+'</p><p><strong>'+p.price+'</strong></p>'+
         '<a class="btn zalo" href="https://zalo.me/0392658611" target="_blank" rel="noopener">Nhắn Zalo tư vấn</a> '+
         '<a class="btn ghost" href="'+p.link+'">Xem chi tiết</a>';
       qEl.parentNode.insertBefore(r,qEl);r.dataset.qr='1';
