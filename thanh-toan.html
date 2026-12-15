@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3d2413">
+<title>Giỏ hàng &amp; thanh toán | ĐÌNH — Vietnamese Fine Coffee</title>
+<meta name="description" content="Giỏ hàng và thanh toán chuyển khoản VietQR tại Đình — Vietnamese Fine Coffee. Miễn phí giao hàng mọi đơn.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="images/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header id="hdr">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <img src="images/logo.jpg" alt="Logo Đình">
+      <span><b>ĐÌNH</b><small>VIETNAMESE FINE COFFEE</small></span>
+    </a>
+    <nav class="links" id="navLinks">
+      <a href="index.html#gioi-thieu">Giới thiệu</a>
+      <a href="san-pham/">Sản phẩm</a>
+      <a href="index.html#cam-ket">Cam kết</a>
+      <a href="index.html#faq">Hỏi đáp</a>
+      <a href="blog.html">Blog</a>
+      <a class="btn zalo" href="https://zalo.me/0392658611" target="_blank" rel="noopener">Đặt hàng qua Zalo</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Mở menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main class="product-page" id="cartPage">
+  <div class="wrap cart-wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="index.html">Trang chủ</a><span>/</span><a href="san-pham/">Sản phẩm</a><span>/</span>Giỏ hàng
+    </nav>
+    <h1 class="cart-title">Giỏ hàng &amp; thanh toán</h1>
+
+    <div id="cartEmpty" hidden>
+      <p class="cart-empty">Giỏ hàng đang trống.</p>
+      <a class="btn gold" href="san-pham/">Xem sản phẩm</a>
+    </div>
+
+    <div id="cartMain" hidden>
+      <div id="cartItems"></div>
+      <p class="cart-add-more"><a href="san-pham/">+ Thêm sản phẩm khác</a></p>
+      <div class="cart-total-row">
+        <span>Tổng cộng <small>(đã gồm freeship)</small></span>
+        <b id="cartTotal">0 VNĐ</b>
+      </div>
+
+      <section class="cart-form co-step">
+        <h3>Thông tin nhận hàng</h3>
+        <label>Họ tên<input type="text" class="co-name" autocomplete="name" placeholder="Nguyễn Văn A"></label>
+        <label>Số điện thoại<input type="tel" class="co-phone" autocomplete="tel" inputmode="tel" placeholder="09xxxxxxxx"></label>
+        <label>Địa chỉ nhận hàng<textarea class="co-address" rows="2" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành"></textarea></label>
+        <label>Ghi chú (không bắt buộc)<input type="text" class="co-note" placeholder="Ví dụ: giao giờ hành chính"></label>
+        <p class="co-error" hidden></p>
+        <button type="button" class="btn gold co-next" id="makeQr">Tạo mã chuyển khoản</button>
+        <p class="co-hint">Miễn phí giao hàng mọi đơn. Rang mới theo từng đơn.</p>
+      </section>
+
+      <section id="payBlock" class="cart-pay" hidden></section>
+
+      <section id="doneBlock" class="cart-done" hidden>
+        <h3>Cảm ơn bạn!</h3>
+        <p>Bước cuối: bấm nút dưới đây để gửi thông tin đơn qua Zalo cho Đình. Nội dung đơn đã được sao chép sẵn, bạn chỉ cần dán (paste) vào khung chat rồi gửi.</p>
+        <a class="btn zalo co-zalo" href="https://zalo.me/0392658611" target="_blank" rel="noopener">Gửi thông tin qua Zalo</a>
+        <p class="co-hint">Đình kiểm tra tiền vào theo mã đơn rồi rang và gửi hàng cho bạn.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand"><img src="images/logo.jpg" alt="Logo Đình"><b>ĐÌNH</b></div>
+        <p>ĐÌNH — Vietnamese Fine Coffee.<br>Fine Coffee Việt Nam: cà phê sạch, rõ nguồn gốc, rang thủ công từ hạt tuyển chọn.</p>
+      </div>
+      <div>
+        <h4>Liên hệ</h4>
+        <p>Zalo đặt hàng: <a href="https://zalo.me/0392658611" target="_blank" rel="noopener">0392 658 611</a><br>
+        Đà Nẵng, Việt Nam</p>
+      </div>
+      <div>
+        <h4>Theo dõi Đình</h4>
+        <p class="foot-policy"><a href="chinh-sach.html">Chính sách giao hàng &amp; đổi trả</a></p>
+      </div>
+    </div>
+    <div class="copy">© 2026 Đình — Vietnamese Fine Coffee. Rang với tâm, uống với tình.</div>
+  </div>
+</footer>
+
+<script>
+  var burger=document.getElementById('burger'),nav=document.getElementById('navLinks');
+  if(burger&&nav){burger.addEventListener('click',function(){nav.classList.toggle('open')});}
+  var hdr=document.getElementById('hdr');
+  window.addEventListener('scroll',function(){hdr.classList.toggle('scrolled',window.scrollY>10)},{passive:true});
+</script>
+<script src="checkout.js"></script>
+</body>
+</html>

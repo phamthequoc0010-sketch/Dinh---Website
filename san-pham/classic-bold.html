@@ -131,6 +131,8 @@
           </div>
           <span class="qty-total">Tổng: <b id="qtyTotal">95.000 VNĐ</b></span>
         </div>
+        <button type="button" class="btn gold checkout-btn" data-product="Classic Bold" data-code="CB" data-price="95000">Đặt hàng &amp; chuyển khoản</button>
+        <button type="button" class="btn add-cart-btn" data-code="CB">Thêm vào giỏ</button>
         <a class="btn zalo buy-cta" href="https://zalo.me/0392658611" target="_blank" rel="noopener">Nhắn Zalo đặt hàng</a>
         <p class="buy-note">Rang mới theo từng đơn — ngày rang in trên bao bì.<br>Nhắn Zalo kèm cỡ xay và số lượng bạn chọn.</p>
         <p class="buy-note"><b>Giá sỉ:</b> quán cà phê, xe mang đi — nhắn Zalo để báo giá.</p>
@@ -322,5 +324,6 @@
 addEventListener('scroll',function(){b.classList.toggle('show',scrollY>600)},{passive:true});
 b.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'})});})();
 </script>
+<script src="../checkout.js"></script>
 </body>
 </html>

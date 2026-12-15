@@ -1,0 +1,318 @@
+/* Giỏ hàng + đặt hàng chuyển khoản VietQR — Đình Roastery
+   Khách thêm nhiều sản phẩm vào giỏ, qua trang thanh toán điền thông tin,
+   web sinh mã QR đúng tổng tiền. Nội dung chuyển khoản chứa mã đơn để đối chiếu. */
+(function () {
+  var BANK = { id: 'BIDV', account: '8981006950', name: 'HO KINH DOANH DINH CA PHE', label: 'BIDV' };
+  var ZALO = 'https://zalo.me/0392658611';
+  var CATALOG = {
+    CB: { name: 'Classic Bold', price: 95000, grinds: ['Nguyên hạt', 'Xay phin'] },
+    HH: { name: 'Hony Honey', price: 129000, grinds: ['Nguyên hạt', 'Xay phin'] },
+    SB: { name: 'Special Blend', price: 109000, grinds: ['Nguyên hạt', 'Xay phin'] },
+    OB: { name: 'Orange Bloom', price: 149000, grinds: ['Nguyên hạt', 'Xay cold brew'] }
+  };
+  var CART_KEY = 'dinh-cart-v1';
+  var inSubdir = /\/san-pham\//.test(location.pathname);
+  var checkoutUrl = (inSubdir ? '../' : '') + 'thanh-toan.html';
+
+  function fmt(n) { return n.toLocaleString('vi-VN') + ' VNĐ'; }
+  function orderCode() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
+    for (var i = 0; i < 5; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return 'DINH' + s;
+  }
+  function loadCart() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+      return raw.filter(function (it) { return CATALOG[it.code] && it.qty > 0; });
+    } catch (e) { return []; }
+  }
+  function saveCart(cart) { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
+  function cartTotal(cart) {
+    return cart.reduce(function (sum, it) { return sum + CATALOG[it.code].price * it.qty; }, 0);
+  }
+  function cartCount(cart) { return cart.reduce(function (s, it) { return s + it.qty; }, 0); }
+  function addToCart(code, grind, qty) {
+    var cart = loadCart();
+    var found = cart.filter(function (it) { return it.code === code && it.grind === grind; })[0];
+    if (found) found.qty += qty; else cart.push({ code: code, grind: grind, qty: qty });
+    saveCart(cart);
+    renderCartButton();
+    return cart;
+  }
+
+  /* Nút giỏ hàng nổi */
+  var cartBtn = document.createElement('a');
+  cartBtn.className = 'cart-float';
+  cartBtn.href = checkoutUrl;
+  document.body.appendChild(cartBtn);
+  function renderCartButton() {
+    var cart = loadCart();
+    if (!cart.length || document.getElementById('cartPage')) { cartBtn.style.display = 'none'; return; }
+    cartBtn.style.display = 'flex';
+    cartBtn.innerHTML = 'Giỏ hàng (' + cartCount(cart) + ') · ' + fmt(cartTotal(cart));
+  }
+
+  /* Thông báo nhỏ khi thêm vào giỏ */
+  var toast = document.createElement('div');
+  toast.className = 'co-toast';
+  document.body.appendChild(toast);
+  var toastTimer = null;
+  function showToast(html) {
+    toast.innerHTML = html;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 3500);
+  }
+
+  function itemsSummary(items) {
+    return items.map(function (it) {
+      return CATALOG[it.code].name + ' × ' + it.qty + ' túi 250g (' + it.grind + ')';
+    }).join('<br>');
+  }
+  function makeOrder(items, form) {
+    var total = cartTotal(items);
+    var code = orderCode();
+    var content = code + ' ' + items.map(function (it) { return it.code + 'x' + it.qty; }).join(' ');
+    var lines = ['ĐƠN HÀNG ' + code];
+    items.forEach(function (it) {
+      lines.push('- ' + CATALOG[it.code].name + ' × ' + it.qty + ' túi 250g (' + it.grind + '): ' + fmt(CATALOG[it.code].price * it.qty));
+    });
+    lines.push('Tổng: ' + fmt(total) + ' — đã chuyển khoản, nội dung: ' + content);
+    lines.push('Tên: ' + form.name);
+    lines.push('SĐT: ' + form.phone);
+    lines.push('Địa chỉ: ' + form.address);
+    if (form.note) lines.push('Ghi chú: ' + form.note);
+    return {
+      code: code, content: content, total: total, zaloText: lines.join('\n'),
+      qrUrl: 'https://img.vietqr.io/image/' + BANK.id + '-' + BANK.account + '-compact2.png' +
+        '?amount=' + total + '&addInfo=' + encodeURIComponent(content) +
+        '&accountName=' + encodeURIComponent(BANK.name)
+    };
+  }
+  function readForm(scope) {
+    var name = scope.querySelector('.co-name').value.trim();
+    var phone = scope.querySelector('.co-phone').value.replace(/[\s.]/g, '');
+    var address = scope.querySelector('.co-address').value.trim();
+    var noteEl = scope.querySelector('.co-note');
+    var err = scope.querySelector('.co-error');
+    function fail(msg) { err.textContent = msg; err.hidden = false; return null; }
+    if (!name) return fail('Bạn điền họ tên giúp Đình nhé.');
+    if (!/^0\d{9}$/.test(phone)) return fail('Số điện thoại chưa đúng — cần 10 số, bắt đầu bằng 0.');
+    if (!address) return fail('Bạn điền địa chỉ nhận hàng giúp Đình nhé.');
+    err.hidden = true;
+    return { name: name, phone: phone, address: address, note: noteEl ? noteEl.value.trim() : '' };
+  }
+  function bankHtml() {
+    return '<div class="co-bank">' +
+      '<div><span>Ngân hàng</span><b>' + BANK.label + '</b></div>' +
+      '<div><span>Số tài khoản</span><b>' + BANK.account + '</b><button type="button" class="co-copy" data-copy="' + BANK.account + '">Sao chép</button></div>' +
+      '<div><span>Chủ tài khoản</span><b>' + BANK.name + '</b></div>' +
+      '<div><span>Mã đơn hàng</span><b class="co-order-code"></b><button type="button" class="co-copy co-copy-code">Sao chép</button></div>' +
+      '<div><span>Số tiền</span><b class="co-amount"></b></div>' +
+      '<div><span>Nội dung</span><b class="co-content"></b><button type="button" class="co-copy co-copy-content">Sao chép</button></div>' +
+    '</div>';
+  }
+  function wireCopy(scope) {
+    scope.querySelectorAll('.co-copy').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copy'));
+        var old = b.textContent;
+        b.textContent = 'Đã sao chép';
+        setTimeout(function () { b.textContent = old; }, 1500);
+      });
+    });
+  }
+  function fillPayBlock(scope, order) {
+    scope.querySelector('.co-qr').src = order.qrUrl;
+    scope.querySelector('.co-order-code').textContent = order.code;
+    scope.querySelector('.co-copy-code').setAttribute('data-copy', order.code);
+    scope.querySelector('.co-amount').textContent = fmt(order.total);
+    scope.querySelector('.co-content').textContent = order.content;
+    scope.querySelector('.co-copy-content').setAttribute('data-copy', order.content);
+  }
+
+  /* ===== Trang sản phẩm / danh mục: thêm vào giỏ + mua ngay ===== */
+  function currentSelection(btn) {
+    var pill = document.querySelector('#grindPills .pill.on');
+    var qtyEl = document.getElementById('qtyOut');
+    return {
+      code: btn.getAttribute('data-code'),
+      grind: pill ? pill.textContent.trim() : CATALOG[btn.getAttribute('data-code')].grinds[0],
+      qty: qtyEl ? parseInt(qtyEl.textContent, 10) : 1
+    };
+  }
+
+  document.querySelectorAll('.add-cart-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var sel = currentSelection(btn);
+      addToCart(sel.code, sel.grind, sel.qty);
+      showToast('Đã thêm ' + CATALOG[sel.code].name + ' vào giỏ. <a href="' + checkoutUrl + '">Xem giỏ &amp; thanh toán →</a>');
+    });
+  });
+
+  var buyBtn = document.querySelector('.checkout-btn');
+  if (buyBtn) {
+    var overlay = document.createElement('div');
+    overlay.className = 'co-overlay';
+    overlay.innerHTML =
+      '<div class="co-card" role="dialog" aria-modal="true" aria-label="Đặt hàng và chuyển khoản">' +
+        '<button type="button" class="co-close" aria-label="Đóng">×</button>' +
+        '<div class="co-step co-step-1">' +
+          '<h3>Đặt hàng</h3><p class="co-summary"></p>' +
+          '<label>Họ tên<input type="text" class="co-name" autocomplete="name" placeholder="Nguyễn Văn A"></label>' +
+          '<label>Số điện thoại<input type="tel" class="co-phone" autocomplete="tel" inputmode="tel" placeholder="09xxxxxxxx"></label>' +
+          '<label>Địa chỉ nhận hàng<textarea class="co-address" rows="2" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành"></textarea></label>' +
+          '<label>Ghi chú (không bắt buộc)<input type="text" class="co-note" placeholder="Ví dụ: giao giờ hành chính"></label>' +
+          '<p class="co-error" hidden></p>' +
+          '<button type="button" class="btn gold co-next">Tiếp tục chuyển khoản</button>' +
+          '<p class="co-hint">Miễn phí giao hàng mọi đơn. Rang mới theo từng đơn.</p>' +
+        '</div>' +
+        '<div class="co-step co-step-2" hidden>' +
+          '<h3>Chuyển khoản</h3><p class="co-summary"></p>' +
+          '<img class="co-qr" alt="Mã QR chuyển khoản VietQR">' +
+          '<p class="co-hint">Mở app ngân hàng, quét mã — số tiền và nội dung đã điền sẵn, bạn đừng sửa nội dung nhé.</p>' +
+          bankHtml() +
+          '<button type="button" class="btn gold co-paid">Tôi đã chuyển khoản</button>' +
+          '<button type="button" class="co-back">← Sửa thông tin</button>' +
+        '</div>' +
+        '<div class="co-step co-step-3" hidden>' +
+          '<h3>Cảm ơn bạn!</h3><p class="co-summary"></p>' +
+          '<p>Bước cuối: bấm nút dưới đây để gửi thông tin đơn qua Zalo cho Đình. Nội dung đơn đã được sao chép sẵn, bạn chỉ cần dán (paste) vào khung chat rồi gửi.</p>' +
+          '<a class="btn zalo co-zalo" href="' + ZALO + '" target="_blank" rel="noopener">Gửi thông tin qua Zalo</a>' +
+          '<p class="co-hint">Đình kiểm tra tiền vào theo mã đơn rồi rang và gửi hàng cho bạn.</p>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    var $ = function (sel) { return overlay.querySelector(sel); };
+    var order = null, items = null;
+    function showStep(n) {
+      [1, 2, 3].forEach(function (i) { $('.co-step-' + i).hidden = i !== n; });
+      overlay.querySelector('.co-card').scrollTop = 0;
+    }
+    function setSummary() {
+      var html = itemsSummary(items) + '<br>Tổng: ' + fmt(cartTotal(items)) + ' (đã gồm freeship)';
+      overlay.querySelectorAll('.co-summary').forEach(function (el) { el.innerHTML = html; });
+    }
+    buyBtn.addEventListener('click', function () {
+      items = [currentSelection(buyBtn)];
+      setSummary();
+      showStep(1);
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+    function close() { overlay.classList.remove('open'); document.body.style.overflow = ''; }
+    $('.co-close').addEventListener('click', close);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    $('.co-back').addEventListener('click', function () { showStep(1); });
+    $('.co-next').addEventListener('click', function () {
+      var form = readForm(overlay);
+      if (!form) return;
+      order = makeOrder(items, form);
+      setSummary();
+      fillPayBlock(overlay, order);
+      showStep(2);
+    });
+    wireCopy(overlay);
+    $('.co-paid').addEventListener('click', function () {
+      if (!order) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(order.zaloText);
+      showStep(3);
+    });
+  }
+
+  /* ===== Trang thanh toán ===== */
+  var page = document.getElementById('cartPage');
+  if (page) {
+    var listEl = document.getElementById('cartItems');
+    var emptyEl = document.getElementById('cartEmpty');
+    var mainEl = document.getElementById('cartMain');
+    var totalEl = document.getElementById('cartTotal');
+    var payBlock = document.getElementById('payBlock');
+    var doneBlock = document.getElementById('doneBlock');
+    var pageOrder = null;
+
+    function renderCart() {
+      var cart = loadCart();
+      emptyEl.hidden = cart.length > 0;
+      mainEl.hidden = cart.length === 0;
+      listEl.innerHTML = cart.map(function (it, i) {
+        var p = CATALOG[it.code];
+        var opts = p.grinds.map(function (g) {
+          return '<option' + (g === it.grind ? ' selected' : '') + '>' + g + '</option>';
+        }).join('');
+        return '<div class="cart-item" data-i="' + i + '">' +
+          '<div class="cart-item-info"><b>' + p.name + '</b><span>Túi 250g · ' + fmt(p.price) + '</span>' +
+          '<select class="cart-grind" aria-label="Cỡ xay">' + opts + '</select></div>' +
+          '<div class="cart-item-side">' +
+            '<div class="qty"><button type="button" class="cart-minus" aria-label="Giảm">−</button>' +
+            '<output>' + it.qty + '</output>' +
+            '<button type="button" class="cart-plus" aria-label="Tăng">+</button></div>' +
+            '<b class="cart-line-total">' + fmt(p.price * it.qty) + '</b>' +
+            '<button type="button" class="cart-remove">Xoá</button>' +
+          '</div></div>';
+      }).join('');
+      totalEl.textContent = fmt(cartTotal(cart));
+      payBlock.hidden = true;
+      doneBlock.hidden = true;
+      pageOrder = null;
+
+      listEl.querySelectorAll('.cart-item').forEach(function (row) {
+        var i = parseInt(row.getAttribute('data-i'), 10);
+        row.querySelector('.cart-plus').addEventListener('click', function () {
+          var c = loadCart(); c[i].qty++; saveCart(c); renderCart();
+        });
+        row.querySelector('.cart-minus').addEventListener('click', function () {
+          var c = loadCart(); c[i].qty--; if (c[i].qty < 1) c.splice(i, 1); saveCart(c); renderCart();
+        });
+        row.querySelector('.cart-remove').addEventListener('click', function () {
+          var c = loadCart(); c.splice(i, 1); saveCart(c); renderCart();
+        });
+        row.querySelector('.cart-grind').addEventListener('change', function (e) {
+          var c = loadCart(); c[i].grind = e.target.value;
+          /* gộp dòng trùng sản phẩm + cỡ xay */
+          var merged = [];
+          c.forEach(function (it) {
+            var f = merged.filter(function (m) { return m.code === it.code && m.grind === it.grind; })[0];
+            if (f) f.qty += it.qty; else merged.push(it);
+          });
+          saveCart(merged); renderCart();
+        });
+      });
+    }
+
+    payBlock.innerHTML =
+      '<h3>Chuyển khoản</h3><p class="co-summary" id="paySummary"></p>' +
+      '<img class="co-qr" alt="Mã QR chuyển khoản VietQR">' +
+      '<p class="co-hint">Mở app ngân hàng, quét mã — số tiền và nội dung đã điền sẵn, bạn đừng sửa nội dung nhé.</p>' +
+      bankHtml() +
+      '<button type="button" class="btn gold co-paid" id="pagePaid">Tôi đã chuyển khoản</button>';
+    wireCopy(payBlock);
+
+    document.getElementById('makeQr').addEventListener('click', function () {
+      var cart = loadCart();
+      if (!cart.length) return;
+      var form = readForm(page);
+      if (!form) return;
+      pageOrder = makeOrder(cart, form);
+      document.getElementById('paySummary').innerHTML =
+        itemsSummary(cart) + '<br>Tổng: ' + fmt(pageOrder.total) + ' (đã gồm freeship)';
+      fillPayBlock(payBlock, pageOrder);
+      payBlock.hidden = false;
+      doneBlock.hidden = true;
+      payBlock.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    payBlock.querySelector('#pagePaid').addEventListener('click', function () {
+      if (!pageOrder) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(pageOrder.zaloText);
+      doneBlock.hidden = false;
+      saveCart([]);
+      doneBlock.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    renderCart();
+  }
+
+  renderCartButton();
+})();
