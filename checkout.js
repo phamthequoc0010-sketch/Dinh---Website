@@ -108,11 +108,23 @@
       'Địa chỉ nhận hàng': form.address,
       'Ghi chú': form.note || '(không có)'
     };
-    fetch('https://formsubmit.co/ajax/' + ORDER_EMAIL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(function () {});
+    function attempt() {
+      return fetch('https://formsubmit.co/ajax/' + ORDER_EMAIL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (r) { return r.json(); })
+        .then(function (d) { return d && (d.success === true || d.success === 'true'); })
+        .catch(function () { return false; });
+    }
+    return attempt().then(function (ok) { return ok || attempt(); });
+  }
+  function mailWarnHtml() {
+    return '<div class="co-mail-warn" hidden>' +
+      '<p><b>Đình chưa nhận được thông tin đơn qua hệ thống.</b> Bạn vẫn quét mã QR chuyển khoản bình thường, ' +
+      'nhưng gửi thêm thông tin đơn qua Zalo giúp Đình để không thất lạc đơn nhé.</p>' +
+      '<button type="button" class="btn co-copy-order">Sao chép thông tin đơn</button> ' +
+      '<a class="btn zalo" href="' + ZALO + '" target="_blank" rel="noopener">Gửi qua Zalo</a></div>';
   }
 
   function readForm(scope) {
@@ -205,7 +217,7 @@
           '<p class="co-hint">Miễn phí giao hàng mọi đơn. Rang mới theo từng đơn.</p>' +
         '</div>' +
         '<div class="co-step co-step-2" hidden>' +
-          '<h3>Chuyển khoản</h3><p class="co-summary"></p><p class="co-recipient"></p>' +
+          '<h3>Chuyển khoản</h3><p class="co-summary"></p><p class="co-recipient"></p>' + mailWarnHtml() +
           '<img class="co-qr" alt="Mã QR chuyển khoản VietQR">' +
           '<p class="co-hint">Mở app ngân hàng, quét mã — số tiền và nội dung đã điền sẵn, bạn đừng sửa nội dung nhé.</p>' +
           bankHtml() +
@@ -249,12 +261,19 @@
       orderForm = form;
       order = makeOrder(items, form);
       $('.co-recipient').innerHTML = recipientHtml(form);
-      sendOrderEmail(order, items, form, 'Đơn mới, khách vừa tạo mã QR');
+      $('.co-mail-warn').hidden = true;
+      sendOrderEmail(order, items, form, 'Đơn mới, khách vừa tạo mã QR').then(function (ok) {
+        $('.co-mail-warn').hidden = ok;
+      });
       setSummary();
       fillPayBlock(overlay, order);
       showStep(2);
     });
     wireCopy(overlay);
+    overlay.querySelector('.co-copy-order').addEventListener('click', function () {
+      if (order && navigator.clipboard) navigator.clipboard.writeText(order.zaloText);
+      this.textContent = 'Đã sao chép, dán vào Zalo nhé';
+    });
     $('.co-paid').addEventListener('click', function () {
       if (!order) return;
       sendOrderEmail(order, items, orderForm, 'Khách báo ĐÃ CHUYỂN KHOẢN, check app ngân hàng');
@@ -324,12 +343,16 @@
     }
 
     payBlock.innerHTML =
-      '<h3>Chuyển khoản</h3><p class="co-summary" id="paySummary"></p><p class="co-recipient" id="payRecipient"></p>' +
+      '<h3>Chuyển khoản</h3><p class="co-summary" id="paySummary"></p><p class="co-recipient" id="payRecipient"></p>' + mailWarnHtml() +
       '<img class="co-qr" alt="Mã QR chuyển khoản VietQR">' +
       '<p class="co-hint">Mở app ngân hàng, quét mã — số tiền và nội dung đã điền sẵn, bạn đừng sửa nội dung nhé.</p>' +
       bankHtml() +
       '<button type="button" class="btn gold co-paid" id="pagePaid">Tôi đã chuyển khoản</button>';
     wireCopy(payBlock);
+    payBlock.querySelector('.co-copy-order').addEventListener('click', function () {
+      if (pageOrder && navigator.clipboard) navigator.clipboard.writeText(pageOrder.zaloText);
+      this.textContent = 'Đã sao chép, dán vào Zalo nhé';
+    });
 
     document.getElementById('makeQr').addEventListener('click', function () {
       var cart = loadCart();
@@ -338,7 +361,10 @@
       if (!form) return;
       pageForm = form; pageItems = cart;
       pageOrder = makeOrder(cart, form);
-      sendOrderEmail(pageOrder, cart, form, 'Đơn mới, khách vừa tạo mã QR');
+      payBlock.querySelector('.co-mail-warn').hidden = true;
+      sendOrderEmail(pageOrder, cart, form, 'Đơn mới, khách vừa tạo mã QR').then(function (ok) {
+        payBlock.querySelector('.co-mail-warn').hidden = ok;
+      });
       document.getElementById('paySummary').innerHTML =
         itemsSummary(cart) + '<br>Tổng: ' + fmt(pageOrder.total) + ' (đã gồm freeship)';
       document.getElementById('payRecipient').innerHTML = recipientHtml(form);
