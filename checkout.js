@@ -14,6 +14,7 @@
   var CART_KEY = 'dinh-cart-v1';
   var inSubdir = /\/san-pham\//.test(location.pathname);
   var checkoutUrl = (inSubdir ? '../' : '') + 'thanh-toan.html';
+  var base = inSubdir ? '../' : '';
 
   function fmt(n) { return n.toLocaleString('vi-VN') + ' VNĐ'; }
   function orderCode() {
@@ -127,19 +128,67 @@
       '<a class="btn zalo" href="' + ZALO + '" target="_blank" rel="noopener">Gửi qua Zalo</a></div>';
   }
 
+
+  var addressDataPromise = null;
+  function loadAddressData() {
+    if (window.DINH_ADDRESS) return Promise.resolve(window.DINH_ADDRESS);
+    if (!addressDataPromise) {
+      addressDataPromise = new Promise(function (resolve, reject) {
+        var sc = document.createElement('script');
+        sc.src = base + 'address-data.js';
+        sc.onload = function () { resolve(window.DINH_ADDRESS); };
+        sc.onerror = reject;
+        document.head.appendChild(sc);
+      });
+    }
+    return addressDataPromise;
+  }
+  function addressFieldsHtml() {
+    return '<label>Tỉnh / Thành phố<select class="co-province"><option value="">Đang tải danh sách…</option></select></label>' +
+      '<label>Xã / Phường<select class="co-ward" disabled><option value="">Chọn tỉnh/thành trước</option></select></label>' +
+      '<label>Địa chỉ cụ thể<input type="text" class="co-address-detail" autocomplete="street-address" placeholder="Số nhà, tên đường, thôn/tổ…"></label>';
+  }
+  function wireAddress(scope) {
+    var provSel = scope.querySelector('.co-province');
+    var wardSel = scope.querySelector('.co-ward');
+    if (!provSel || !wardSel) return;
+    loadAddressData().then(function (data) {
+      provSel.innerHTML = '<option value="">Chọn tỉnh / thành phố</option>' + data.map(function (p, i) {
+        return '<option value="' + i + '">' + p[0].replace(/^(Tỉnh|Thành phố) /, '') + '</option>';
+      }).join('');
+      provSel.addEventListener('change', function () {
+        var p = data[provSel.value];
+        if (!p) { wardSel.disabled = true; wardSel.innerHTML = '<option value="">Chọn tỉnh/thành trước</option>'; return; }
+        wardSel.disabled = false;
+        wardSel.innerHTML = '<option value="">Chọn xã / phường</option>' + p[1].map(function (w) {
+          return '<option>' + w + '</option>';
+        }).join('');
+      });
+    }).catch(function () {
+      provSel.innerHTML = '<option value="">Không tải được danh sách, bạn thử tải lại trang</option>';
+    });
+  }
+
   function readForm(scope) {
     var name = scope.querySelector('.co-name').value.trim();
     var phone = scope.querySelector('.co-phone').value.replace(/[\s.]/g, '');
     var phone2El = scope.querySelector('.co-phone2');
     var phone2 = phone2El ? phone2El.value.replace(/[\s.]/g, '') : phone;
-    var address = scope.querySelector('.co-address').value.trim();
+    var provSel = scope.querySelector('.co-province');
+    var wardSel = scope.querySelector('.co-ward');
+    var detail = scope.querySelector('.co-address-detail').value.trim();
+    var province = provSel && provSel.value !== '' ? provSel.options[provSel.selectedIndex].text : '';
+    var ward = wardSel ? wardSel.value : '';
+    var address = detail && ward && province ? detail + ', ' + ward + ', ' + province : '';
     var noteEl = scope.querySelector('.co-note');
     var err = scope.querySelector('.co-error');
     function fail(msg) { err.textContent = msg; err.hidden = false; return null; }
     if (!name) return fail('Bạn điền họ tên giúp Đình nhé.');
     if (!/^0[35789]\d{8}$/.test(phone)) return fail('Số điện thoại chưa đúng — cần 10 số di động, bắt đầu bằng 03, 05, 07, 08 hoặc 09.');
     if (phone2 !== phone) return fail('Hai lần nhập số điện thoại chưa khớp — bạn kiểm tra lại giúp Đình nhé, sai số là Đình không liên lạc được để giao hàng.');
-    if (!address) return fail('Bạn điền địa chỉ nhận hàng giúp Đình nhé.');
+    if (!province) return fail('Bạn chọn tỉnh / thành phố nhận hàng giúp Đình nhé.');
+    if (!ward) return fail('Bạn chọn xã / phường nhận hàng giúp Đình nhé.');
+    if (!detail) return fail('Bạn điền địa chỉ cụ thể (số nhà, tên đường) giúp Đình nhé.');
     err.hidden = true;
     return { name: name, phone: phone, address: address, note: noteEl ? noteEl.value.trim() : '' };
   }
@@ -210,7 +259,7 @@
           '<label>Họ tên<input type="text" class="co-name" autocomplete="name" placeholder="Nguyễn Văn A"></label>' +
           '<label>Số điện thoại<input type="tel" class="co-phone" autocomplete="tel" inputmode="tel" placeholder="09xxxxxxxx"></label>' +
           '<label>Nhập lại số điện thoại<input type="tel" class="co-phone2" inputmode="tel" placeholder="Nhập lại để tránh sai số"></label>' +
-          '<label>Địa chỉ nhận hàng<textarea class="co-address" rows="2" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành"></textarea></label>' +
+          addressFieldsHtml() +
           '<label>Ghi chú (không bắt buộc)<input type="text" class="co-note" placeholder="Ví dụ: giao giờ hành chính"></label>' +
           '<p class="co-error" hidden></p>' +
           '<button type="button" class="btn gold co-next">Hiện mã QR thanh toán</button>' +
@@ -269,6 +318,7 @@
       fillPayBlock(overlay, order);
       showStep(2);
     });
+    wireAddress(overlay);
     wireCopy(overlay);
     overlay.querySelector('.co-copy-order').addEventListener('click', function () {
       if (order && navigator.clipboard) navigator.clipboard.writeText(order.zaloText);
@@ -348,6 +398,7 @@
       '<p class="co-hint">Mở app ngân hàng, quét mã — số tiền và nội dung đã điền sẵn, bạn đừng sửa nội dung nhé.</p>' +
       bankHtml() +
       '<button type="button" class="btn gold co-paid" id="pagePaid">Tôi đã chuyển khoản</button>';
+    wireAddress(page);
     wireCopy(payBlock);
     payBlock.querySelector('.co-copy-order').addEventListener('click', function () {
       if (pageOrder && navigator.clipboard) navigator.clipboard.writeText(pageOrder.zaloText);

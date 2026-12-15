@@ -634,3 +634,6 @@
 .co-mail-warn{background:#fdecea;border:1px solid #f0b8b2;border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:.95rem}
 .co-mail-warn p{margin-bottom:12px}
 .co-mail-warn .btn{padding:10px 20px;font-size:.92rem}
+.co-step select{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1.5px solid rgba(61,36,19,.25);border-radius:12px;background:#fff;font-family:inherit;font-size:1rem;color:var(--brown)}
+.co-step select:focus{outline:none;border-color:var(--gold)}
+.co-step select:disabled{background:#f3ece2;color:#9a7d5f}
