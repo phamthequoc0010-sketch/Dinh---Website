@@ -202,7 +202,8 @@
           '<button type="button" class="co-back">← Sửa thông tin</button>' +
         '</div>' +
         '<div class="co-step co-step-3" hidden>' +
-          '<h3>Cảm ơn bạn!</h3><p class="co-summary"></p>' +
+          '<h3>Cảm ơn bạn đã đặt hàng tại Đình!</h3><p class="co-summary"></p>' +
+          '<p>Đơn của bạn đã được ghi nhận. Đình sẽ kiểm tra khoản chuyển khoản, rang mới và gửi hàng — bạn chỉ cần yên tâm chờ nhận hàng. Đà Nẵng giao trong ngày hoặc hôm sau, các tỉnh khác 3–4 ngày.</p>' +
           '<p>Thông tin đơn đã được gửi về Đình. Muốn Đình xử lý nhanh hơn, bạn bấm nút dưới đây nhắn Zalo kèm mã đơn — nội dung đã sao chép sẵn, chỉ cần dán (paste) vào khung chat rồi gửi.</p>' +
           '<a class="btn zalo co-zalo" href="' + ZALO + '" target="_blank" rel="noopener">Gửi thông tin qua Zalo</a>' +
           '<p class="co-hint">Đình kiểm tra tiền vào theo mã đơn rồi rang và gửi hàng cho bạn.</p>' +
@@ -337,7 +338,7 @@
     payBlock.querySelector('#pagePaid').addEventListener('click', function () {
       if (!pageOrder) return;
       sendOrderEmail(pageOrder, pageItems, pageForm, 'Khách báo ĐÃ CHUYỂN KHOẢN, check app ngân hàng');
-      if (navigator.clipboard) navigator.clipboard.writeText(pageOrder.zaloText);
+      document.getElementById('doneCode').textContent = pageOrder.code;
       doneBlock.hidden = false;
       saveCart([]);
       doneBlock.scrollIntoView({ behavior: 'smooth', block: 'start' });
