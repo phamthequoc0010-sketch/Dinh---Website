@@ -190,7 +190,7 @@
           '<label>Địa chỉ nhận hàng<textarea class="co-address" rows="2" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành"></textarea></label>' +
           '<label>Ghi chú (không bắt buộc)<input type="text" class="co-note" placeholder="Ví dụ: giao giờ hành chính"></label>' +
           '<p class="co-error" hidden></p>' +
-          '<button type="button" class="btn gold co-next">Tiếp tục chuyển khoản</button>' +
+          '<button type="button" class="btn gold co-next">Hiện mã QR thanh toán</button>' +
           '<p class="co-hint">Miễn phí giao hàng mọi đơn. Rang mới theo từng đơn.</p>' +
         '</div>' +
         '<div class="co-step co-step-2" hidden>' +
