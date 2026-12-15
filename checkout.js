@@ -4,6 +4,7 @@
 (function () {
   var BANK = { id: 'BIDV', account: '8981006950', name: 'HO KINH DOANH DINH CA PHE', label: 'BIDV' };
   var ZALO = 'https://zalo.me/0392658611';
+  var ORDER_EMAIL = 'phamthequoc0010@gmail.com';
   var CATALOG = {
     CB: { name: 'Classic Bold', price: 95000, grinds: ['Nguyên hạt', 'Xay phin'] },
     HH: { name: 'Hony Honey', price: 129000, grinds: ['Nguyên hạt', 'Xay phin'] },
@@ -89,6 +90,31 @@
         '&accountName=' + encodeURIComponent(BANK.name)
     };
   }
+
+  function sendOrderEmail(order, items, form, status) {
+    var payload = {
+      _subject: '[Đình] ' + status + ' — ' + order.code + ' — ' + fmt(order.total),
+      _template: 'table',
+      _captcha: 'false',
+      'Trạng thái': status,
+      'Mã đơn hàng': order.code,
+      'Sản phẩm': items.map(function (it) {
+        return CATALOG[it.code].name + ' x' + it.qty + ' túi 250g (' + it.grind + ')';
+      }).join('; '),
+      'Tổng tiền': fmt(order.total),
+      'Nội dung chuyển khoản': order.content,
+      'Họ tên khách': form.name,
+      'Số điện thoại': form.phone,
+      'Địa chỉ nhận hàng': form.address,
+      'Ghi chú': form.note || '(không có)'
+    };
+    fetch('https://formsubmit.co/ajax/' + ORDER_EMAIL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(function () {});
+  }
+
   function readForm(scope) {
     var name = scope.querySelector('.co-name').value.trim();
     var phone = scope.querySelector('.co-phone').value.replace(/[\s.]/g, '');
@@ -177,14 +203,14 @@
         '</div>' +
         '<div class="co-step co-step-3" hidden>' +
           '<h3>Cảm ơn bạn!</h3><p class="co-summary"></p>' +
-          '<p>Bước cuối: bấm nút dưới đây để gửi thông tin đơn qua Zalo cho Đình. Nội dung đơn đã được sao chép sẵn, bạn chỉ cần dán (paste) vào khung chat rồi gửi.</p>' +
+          '<p>Thông tin đơn đã được gửi về Đình. Muốn Đình xử lý nhanh hơn, bạn bấm nút dưới đây nhắn Zalo kèm mã đơn — nội dung đã sao chép sẵn, chỉ cần dán (paste) vào khung chat rồi gửi.</p>' +
           '<a class="btn zalo co-zalo" href="' + ZALO + '" target="_blank" rel="noopener">Gửi thông tin qua Zalo</a>' +
           '<p class="co-hint">Đình kiểm tra tiền vào theo mã đơn rồi rang và gửi hàng cho bạn.</p>' +
         '</div>' +
       '</div>';
     document.body.appendChild(overlay);
     var $ = function (sel) { return overlay.querySelector(sel); };
-    var order = null, items = null;
+    var order = null, items = null, orderForm = null;
     function showStep(n) {
       [1, 2, 3].forEach(function (i) { $('.co-step-' + i).hidden = i !== n; });
       overlay.querySelector('.co-card').scrollTop = 0;
@@ -208,7 +234,9 @@
     $('.co-next').addEventListener('click', function () {
       var form = readForm(overlay);
       if (!form) return;
+      orderForm = form;
       order = makeOrder(items, form);
+      sendOrderEmail(order, items, form, 'Đơn mới, khách vừa tạo mã QR');
       setSummary();
       fillPayBlock(overlay, order);
       showStep(2);
@@ -216,6 +244,7 @@
     wireCopy(overlay);
     $('.co-paid').addEventListener('click', function () {
       if (!order) return;
+      sendOrderEmail(order, items, orderForm, 'Khách báo ĐÃ CHUYỂN KHOẢN, check app ngân hàng');
       if (navigator.clipboard) navigator.clipboard.writeText(order.zaloText);
       showStep(3);
     });
@@ -230,7 +259,7 @@
     var totalEl = document.getElementById('cartTotal');
     var payBlock = document.getElementById('payBlock');
     var doneBlock = document.getElementById('doneBlock');
-    var pageOrder = null;
+    var pageOrder = null, pageForm = null, pageItems = null;
 
     function renderCart() {
       var cart = loadCart();
@@ -294,7 +323,9 @@
       if (!cart.length) return;
       var form = readForm(page);
       if (!form) return;
+      pageForm = form; pageItems = cart;
       pageOrder = makeOrder(cart, form);
+      sendOrderEmail(pageOrder, cart, form, 'Đơn mới, khách vừa tạo mã QR');
       document.getElementById('paySummary').innerHTML =
         itemsSummary(cart) + '<br>Tổng: ' + fmt(pageOrder.total) + ' (đã gồm freeship)';
       fillPayBlock(payBlock, pageOrder);
@@ -305,6 +336,7 @@
 
     payBlock.querySelector('#pagePaid').addEventListener('click', function () {
       if (!pageOrder) return;
+      sendOrderEmail(pageOrder, pageItems, pageForm, 'Khách báo ĐÃ CHUYỂN KHOẢN, check app ngân hàng');
       if (navigator.clipboard) navigator.clipboard.writeText(pageOrder.zaloText);
       doneBlock.hidden = false;
       saveCart([]);
