@@ -118,16 +118,26 @@
   function readForm(scope) {
     var name = scope.querySelector('.co-name').value.trim();
     var phone = scope.querySelector('.co-phone').value.replace(/[\s.]/g, '');
+    var phone2El = scope.querySelector('.co-phone2');
+    var phone2 = phone2El ? phone2El.value.replace(/[\s.]/g, '') : phone;
     var address = scope.querySelector('.co-address').value.trim();
     var noteEl = scope.querySelector('.co-note');
     var err = scope.querySelector('.co-error');
     function fail(msg) { err.textContent = msg; err.hidden = false; return null; }
     if (!name) return fail('Bạn điền họ tên giúp Đình nhé.');
-    if (!/^0\d{9}$/.test(phone)) return fail('Số điện thoại chưa đúng — cần 10 số, bắt đầu bằng 0.');
+    if (!/^0[35789]\d{8}$/.test(phone)) return fail('Số điện thoại chưa đúng — cần 10 số di động, bắt đầu bằng 03, 05, 07, 08 hoặc 09.');
+    if (phone2 !== phone) return fail('Hai lần nhập số điện thoại chưa khớp — bạn kiểm tra lại giúp Đình nhé, sai số là Đình không liên lạc được để giao hàng.');
     if (!address) return fail('Bạn điền địa chỉ nhận hàng giúp Đình nhé.');
     err.hidden = true;
     return { name: name, phone: phone, address: address, note: noteEl ? noteEl.value.trim() : '' };
   }
+
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function recipientHtml(form) {
+    return 'Nhận hàng: <b>' + esc(form.name) + '</b> · <b>' + form.phone + '</b><br>' + esc(form.address) +
+      '<br><span class="co-recipient-warn">Bạn kiểm tra lại số điện thoại và địa chỉ nhé — sai thông tin Đình sẽ không liên lạc/giao hàng được.</span>';
+  }
+
   function bankHtml() {
     return '<div class="co-bank">' +
       '<div><span>Ngân hàng</span><b>' + BANK.label + '</b></div>' +
@@ -187,6 +197,7 @@
           '<h3>Đặt hàng</h3><p class="co-summary"></p>' +
           '<label>Họ tên<input type="text" class="co-name" autocomplete="name" placeholder="Nguyễn Văn A"></label>' +
           '<label>Số điện thoại<input type="tel" class="co-phone" autocomplete="tel" inputmode="tel" placeholder="09xxxxxxxx"></label>' +
+          '<label>Nhập lại số điện thoại<input type="tel" class="co-phone2" inputmode="tel" placeholder="Nhập lại để tránh sai số"></label>' +
           '<label>Địa chỉ nhận hàng<textarea class="co-address" rows="2" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành"></textarea></label>' +
           '<label>Ghi chú (không bắt buộc)<input type="text" class="co-note" placeholder="Ví dụ: giao giờ hành chính"></label>' +
           '<p class="co-error" hidden></p>' +
@@ -194,7 +205,7 @@
           '<p class="co-hint">Miễn phí giao hàng mọi đơn. Rang mới theo từng đơn.</p>' +
         '</div>' +
         '<div class="co-step co-step-2" hidden>' +
-          '<h3>Chuyển khoản</h3><p class="co-summary"></p>' +
+          '<h3>Chuyển khoản</h3><p class="co-summary"></p><p class="co-recipient"></p>' +
           '<img class="co-qr" alt="Mã QR chuyển khoản VietQR">' +
           '<p class="co-hint">Mở app ngân hàng, quét mã — số tiền và nội dung đã điền sẵn, bạn đừng sửa nội dung nhé.</p>' +
           bankHtml() +
@@ -237,6 +248,7 @@
       if (!form) return;
       orderForm = form;
       order = makeOrder(items, form);
+      $('.co-recipient').innerHTML = recipientHtml(form);
       sendOrderEmail(order, items, form, 'Đơn mới, khách vừa tạo mã QR');
       setSummary();
       fillPayBlock(overlay, order);
@@ -312,7 +324,7 @@
     }
 
     payBlock.innerHTML =
-      '<h3>Chuyển khoản</h3><p class="co-summary" id="paySummary"></p>' +
+      '<h3>Chuyển khoản</h3><p class="co-summary" id="paySummary"></p><p class="co-recipient" id="payRecipient"></p>' +
       '<img class="co-qr" alt="Mã QR chuyển khoản VietQR">' +
       '<p class="co-hint">Mở app ngân hàng, quét mã — số tiền và nội dung đã điền sẵn, bạn đừng sửa nội dung nhé.</p>' +
       bankHtml() +
@@ -329,6 +341,7 @@
       sendOrderEmail(pageOrder, cart, form, 'Đơn mới, khách vừa tạo mã QR');
       document.getElementById('paySummary').innerHTML =
         itemsSummary(cart) + '<br>Tổng: ' + fmt(pageOrder.total) + ' (đã gồm freeship)';
+      document.getElementById('payRecipient').innerHTML = recipientHtml(form);
       fillPayBlock(payBlock, pageOrder);
       payBlock.hidden = false;
       doneBlock.hidden = true;

@@ -628,3 +628,5 @@
 .cart-form,.cart-pay,.cart-done{background:var(--white);border-radius:18px;padding:26px 24px;margin-bottom:24px;box-shadow:0 8px 24px rgba(61,36,19,.06)}
 .cart-form h3,.cart-pay h3,.cart-done h3{font-size:1.35rem;margin-bottom:16px}
 .cart-done p{margin-bottom:16px}
+.co-recipient{background:#fdf3ea;border:1px solid #ecd9c2;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:.95rem}
+.co-recipient-warn{color:#b3261e;font-size:.88rem;font-weight:600}
