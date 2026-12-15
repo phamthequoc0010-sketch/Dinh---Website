@@ -298,7 +298,7 @@
           '<label>Ghi chú (không bắt buộc)<input type="text" class="co-note" placeholder="Ví dụ: giao giờ hành chính"></label>' +
           '<p class="co-error" hidden></p>' +
           '<button type="button" class="btn gold co-next">Hiện mã QR thanh toán</button>' +
-          '<p class="co-hint">Miễn phí giao hàng mọi đơn. Rang mới theo từng đơn.</p>' +
+          '<p class="co-hint">Miễn phí giao hàng mọi đơn.</p>' +
         '</div>' +
         '<div class="co-step co-step-2" hidden>' +
           '<h3>Chuyển khoản</h3><p class="co-summary"></p><p class="co-recipient"></p>' + mailWarnHtml() +
