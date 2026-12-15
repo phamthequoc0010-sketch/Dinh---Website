@@ -637,3 +637,9 @@
 .co-step select{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1.5px solid rgba(61,36,19,.25);border-radius:12px;background:#fff;font-family:inherit;font-size:1rem;color:var(--brown)}
 .co-step select:focus{outline:none;border-color:var(--gold)}
 .co-step select:disabled{background:#f3ece2;color:#9a7d5f}
+.co-combo{position:relative}
+.co-combo-list{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1.5px solid rgba(61,36,19,.25);border-radius:12px;max-height:240px;overflow-y:auto;z-index:60;box-shadow:0 12px 30px rgba(61,36,19,.18)}
+.co-combo-list button{display:block;width:100%;text-align:left;background:none;border:none;padding:11px 14px;font-family:inherit;font-size:1rem;color:var(--brown);cursor:pointer}
+.co-combo-list button:active,.co-combo-list button:hover{background:#fdf3ea}
+.co-combo-empty{padding:11px 14px;color:#9a7d5f;font-size:.92rem}
+.co-step input:disabled{background:#f3ece2;color:#9a7d5f}

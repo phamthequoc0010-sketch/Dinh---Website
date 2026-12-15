@@ -58,8 +58,8 @@
         <label>Họ tên<input type="text" class="co-name" autocomplete="name" placeholder="Nguyễn Văn A"></label>
         <label>Số điện thoại<input type="tel" class="co-phone" autocomplete="tel" inputmode="tel" placeholder="09xxxxxxxx"></label>
         <label>Nhập lại số điện thoại<input type="tel" class="co-phone2" inputmode="tel" placeholder="Nhập lại để tránh sai số"></label>
-        <label>Tỉnh / Thành phố<select class="co-province"><option value="">Đang tải danh sách…</option></select></label>
-        <label>Xã / Phường<select class="co-ward" disabled><option value="">Chọn tỉnh/thành trước</option></select></label>
+        <label>Tỉnh / Thành phố<div class="co-combo"><input type="text" class="co-province" placeholder="Gõ để tìm tỉnh / thành phố" autocomplete="off"><div class="co-combo-list" hidden></div></div></label>
+        <label>Xã / Phường<div class="co-combo"><input type="text" class="co-ward" placeholder="Chọn tỉnh/thành trước" autocomplete="off" disabled><div class="co-combo-list" hidden></div></div></label>
         <label>Địa chỉ cụ thể<input type="text" class="co-address-detail" autocomplete="street-address" placeholder="Số nhà, tên đường, thôn/tổ…"></label>
         <label>Ghi chú (không bắt buộc)<input type="text" class="co-note" placeholder="Ví dụ: giao giờ hành chính"></label>
         <p class="co-error" hidden></p>
