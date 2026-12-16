@@ -5,7 +5,7 @@
   var BANK = { id: 'BIDV', account: '8981006950', name: 'HO KINH DOANH DINH CA PHE', label: 'BIDV' };
   var ZALO = 'https://zalo.me/0392658611';
   var ORDER_EMAIL = 'phamthequoc0010@gmail.com';
-  var WEB3FORMS_KEY = ''; // dán access key Web3Forms vào đây, trống thì tạm dùng FormSubmit
+  var WEB3FORMS_KEY = 'f8ccf674-994e-44f5-80d8-c49a826c311e';
   var CATALOG = {
     CB: { name: 'Classic Bold', price: 95000, grinds: ['Nguyên hạt', 'Xay phin'] },
     HH: { name: 'Hony Honey', price: 129000, grinds: ['Nguyên hạt', 'Xay phin'] },
