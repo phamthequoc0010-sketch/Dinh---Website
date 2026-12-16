@@ -5,6 +5,7 @@
   var BANK = { id: 'BIDV', account: '8981006950', name: 'HO KINH DOANH DINH CA PHE', label: 'BIDV' };
   var ZALO = 'https://zalo.me/0392658611';
   var ORDER_EMAIL = 'phamthequoc0010@gmail.com';
+  var WEB3FORMS_KEY = ''; // dán access key Web3Forms vào đây, trống thì tạm dùng FormSubmit
   var CATALOG = {
     CB: { name: 'Classic Bold', price: 95000, grinds: ['Nguyên hạt', 'Xay phin'] },
     HH: { name: 'Hony Honey', price: 129000, grinds: ['Nguyên hạt', 'Xay phin'] },
@@ -97,6 +98,9 @@
       _subject: '[Đình] ' + status + ' — ' + order.code + ' — ' + fmt(order.total),
       _template: 'table',
       _captcha: 'false',
+      access_key: WEB3FORMS_KEY,
+      subject: '[Đình] ' + status + ' — ' + order.code + ' — ' + fmt(order.total),
+      from_name: 'Web Đình Roastery',
       'Trạng thái': status,
       'Mã đơn hàng': order.code,
       'Sản phẩm': items.map(function (it) {
@@ -110,7 +114,8 @@
       'Ghi chú': form.note || '(không có)'
     };
     function attempt() {
-      return fetch('https://formsubmit.co/ajax/' + ORDER_EMAIL, {
+      var endpoint = WEB3FORMS_KEY ? 'https://api.web3forms.com/submit' : 'https://formsubmit.co/ajax/' + ORDER_EMAIL;
+      return fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload)
